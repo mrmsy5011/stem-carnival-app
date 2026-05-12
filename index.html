@@ -1,0 +1,1121 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Rocket, Calculator, Trophy, Users, FileText, Upload, 
+  Menu, X, Moon, Sun, ChevronDown, CheckCircle, Search, 
+  Download, LogOut, BarChart3, AlertTriangle, Play, BookOpen, User, Settings, Check
+} from 'lucide-react';
+
+// --- CONSTANTS ---
+const KELAS_LIST = [
+  "4 Cyber Smart", "4 Digital Hero", "4 Techno Star",
+  "5 Cyber Smart", "5 Digital Hero", "5 Techno Star",
+  "6 Cyber Smart", "6 Digital Hero", "6 Techno Star"
+];
+
+const PERTANDINGAN_LIST = [
+  { id: 'bridge', name: 'Bridge Building', type: 'group', icon: <BookOpen className="w-6 h-6" /> },
+  { id: 'rocket', name: 'Roket Air Sasaran', type: 'group', icon: <Rocket className="w-6 h-6" /> },
+  { id: 'quiz', name: 'Kuiz Sains & Matematik', type: 'individual', icon: <Calculator className="w-6 h-6" /> },
+  { id: 'pbl', name: 'PBL Matematik', type: 'group', icon: <FileText className="w-6 h-6" /> }
+];
+
+const MOCK_WINNERS = {
+  bridge: [
+    { rank: 1, name: "Kumpulan Alpha Techno", kelas: "6 Cyber Smart", mark: 98 },
+    { rank: 2, name: "Jurutera Cilik", kelas: "5 Digital Hero", mark: 92 },
+    { rank: 3, name: "Bina Jaya Team", kelas: "6 Techno Star", mark: 88 },
+  ],
+  rocket: [
+    { rank: 1, name: "Apollo 26", kelas: "6 Digital Hero", mark: 95 },
+    { rank: 2, name: "Sky Shooters", kelas: "5 Cyber Smart", mark: 90 },
+    { rank: 3, name: "Galactic Squad", kelas: "4 Techno Star", mark: 85 },
+  ],
+  quiz: [
+    { rank: 1, name: "AHMAD FAIZAL BIN ALI", kelas: "6 Cyber Smart", mark: 100 },
+    { rank: 2, name: "SITI NURHALIZA BINTI AWANG", kelas: "5 Digital Hero", mark: 96 },
+    { rank: 3, name: "CHONG WEI MING", kelas: "6 Techno Star", mark: 94 },
+  ],
+  pbl: [
+    { rank: 1, name: "Math Wizards", kelas: "6 Cyber Smart", mark: 97 },
+    { rank: 2, name: "Data Analyzers", kelas: "5 Techno Star", mark: 91 },
+    { rank: 3, name: "Graph Masters", kelas: "4 Digital Hero", mark: 86 },
+  ]
+};
+
+// --- MAIN APP COMPONENT ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isAdminLogged, setIsAdminLogged] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Toggle Theme
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  const navigateTo = (tab) => {
+    setActiveTab(tab);
+    setIsMobileMenuOpen(false);
+  };
+
+  return (
+    <div className={`min-h-screen transition-colors duration-300 font-sans ${isDarkMode ? 'dark bg-[#0F172A] text-white' : 'bg-[#F3F4F6] text-slate-900'}`}>
+      
+      {/* HEADER & NAVIGATION */}
+      {!isAdminLogged && activeTab !== 'admin' && (
+        <nav className={`sticky top-0 z-50 backdrop-blur-md bg-opacity-80 border-b transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'} shadow-sm`}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between h-20">
+              <div className="flex items-center cursor-pointer" onClick={() => navigateTo('dashboard')}>
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-600 to-green-500 flex items-center justify-center text-white font-bold text-xl mr-3 shadow-lg shadow-blue-500/30">
+                  S
+                </div>
+                <div>
+                  <h1 className="font-bold text-lg md:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-400">SK MENGKABONG</h1>
+                  <p className="text-xs font-semibold text-emerald-500 tracking-wider">KARNIVAL STEM 2026</p>
+                </div>
+              </div>
+
+              {/* Desktop Menu */}
+              <div className="hidden md:flex items-center space-x-1">
+                {[
+                  { id: 'dashboard', label: 'Dashboard' },
+                  { id: 'form', label: 'Borang Penyertaan' },
+                  { id: 'info', label: 'Info & Panduan' },
+                  { id: 'rules', label: 'Peraturan' },
+                  { id: 'winners', label: 'Senarai Pemenang' }
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => navigateTo(item.id)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                      activeTab === item.id 
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30' 
+                        : `hover:bg-blue-50 hover:text-blue-600 ${isDarkMode ? 'text-gray-300 hover:bg-slate-800' : 'text-slate-600'}`
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                
+                <div className="flex items-center ml-4 pl-4 border-l border-gray-300 dark:border-slate-700 space-x-2">
+                  <button 
+                    onClick={() => setIsDarkMode(!isDarkMode)} 
+                    className={`p-2 rounded-full transition-colors ${isDarkMode ? 'bg-slate-800 text-yellow-400 hover:bg-slate-700' : 'bg-gray-100 text-slate-600 hover:bg-gray-200'}`}
+                  >
+                    {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+                  </button>
+                  <button onClick={() => navigateTo('admin')} className="p-2 rounded-full text-slate-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 transition-colors">
+                    <User size={20} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobile Menu Button */}
+              <div className="md:hidden flex items-center space-x-2">
+                <button 
+                  onClick={() => setIsDarkMode(!isDarkMode)} 
+                  className={`p-2 rounded-full ${isDarkMode ? 'bg-slate-800 text-yellow-400' : 'bg-gray-100 text-slate-600'}`}
+                >
+                  {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+                </button>
+                <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-slate-600 dark:text-gray-300">
+                  {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Menu */}
+          {isMobileMenuOpen && (
+            <div className={`md:hidden px-2 pt-2 pb-3 space-y-1 sm:px-3 shadow-lg ${isDarkMode ? 'bg-slate-800' : 'bg-white'}`}>
+              {[
+                  { id: 'dashboard', label: 'Dashboard' },
+                  { id: 'form', label: 'Borang Penyertaan' },
+                  { id: 'info', label: 'Info & Panduan' },
+                  { id: 'rules', label: 'Peraturan' },
+                  { id: 'winners', label: 'Senarai Pemenang' },
+                  { id: 'admin', label: 'Admin Panel' }
+                ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => navigateTo(item.id)}
+                  className={`block w-full text-left px-3 py-3 rounded-md text-base font-medium ${
+                    activeTab === item.id 
+                      ? 'bg-blue-600 text-white' 
+                      : `hover:bg-blue-50 ${isDarkMode ? 'text-gray-300 hover:bg-slate-700' : 'text-slate-700'}`
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </nav>
+      )}
+
+      {/* MAIN CONTENT AREA */}
+      <main className="min-h-[80vh]">
+        {activeTab === 'dashboard' && <DashboardView navigateTo={navigateTo} isDarkMode={isDarkMode} />}
+        {activeTab === 'form' && <RegistrationFormView isDarkMode={isDarkMode} />}
+        {activeTab === 'info' && <InfoView isDarkMode={isDarkMode} />}
+        {activeTab === 'rules' && <RulesView isDarkMode={isDarkMode} />}
+        {activeTab === 'winners' && <WinnersView isDarkMode={isDarkMode} />}
+        {activeTab === 'admin' && (
+          isAdminLogged ? 
+            <AdminDashboardView setIsAdminLogged={setIsAdminLogged} isDarkMode={isDarkMode} /> : 
+            <AdminLoginView setIsAdminLogged={setIsAdminLogged} isDarkMode={isDarkMode} />
+        )}
+      </main>
+
+      {/* FOOTER */}
+      {!isAdminLogged && activeTab !== 'admin' && (
+        <footer className={`py-10 text-center transition-colors ${isDarkMode ? 'bg-slate-900 text-slate-400' : 'bg-white text-slate-500 border-t border-gray-200'}`}>
+          <div className="max-w-4xl mx-auto px-4 flex flex-col items-center">
+            <h3 className={`font-bold text-lg mb-4 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>KARNIVAL MINI STEM SK MENGKABONG 2026</h3>
+            <p className="mb-2 text-sm">Sekolah Kebangsaan Mengkabong, Tuaran, Sabah</p>
+            <p className="mb-6 text-sm font-medium text-blue-500">Email: sekolah-7423@moe-dl.edu.my</p>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full mb-6"></div>
+            <p className="text-xs">&copy; 2026 SK Mengkabong. Hak Cipta Terpelihara.</p>
+          </div>
+        </footer>
+      )}
+    </div>
+  );
+}
+
+// --- VIEWS COMPONENTS ---
+
+function DashboardView({ navigateTo, isDarkMode }) {
+  const [timeLeft, setTimeLeft] = useState({ days: 10, hours: 5, minutes: 12, seconds: 55 });
+
+  // Mock countdown animation
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        let { days, hours, minutes, seconds } = prev;
+        if (seconds > 0) seconds--;
+        else {
+          seconds = 59;
+          if (minutes > 0) minutes--;
+          else {
+            minutes = 59;
+            if (hours > 0) hours--;
+            else {
+              hours = 23;
+              if (days > 0) days--;
+            }
+          }
+        }
+        return { days, hours, minutes, seconds };
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="animate-fade-in">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-[#0F172A] text-white py-20 md:py-32 rounded-b-[3rem] sm:rounded-b-[5rem] shadow-2xl">
+        {/* Abstract Background Elements */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/20 blur-[100px]"></div>
+          <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-500/20 blur-[100px]"></div>
+          <div className="absolute top-[30%] right-[20%] w-[20%] h-[20%] rounded-full bg-purple-500/20 blur-[80px] animate-pulse"></div>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
+          <div className="inline-block px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-emerald-300 font-semibold text-sm mb-6 animate-bounce">
+            🚀 Terokai Masa Hadapan
+          </div>
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+            KARNIVAL MINI <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-emerald-400 to-yellow-400">STEM</span><br/>
+            SK MENGKABONG 2026
+          </h1>
+          <p className="text-lg md:text-xl text-slate-300 mb-10 max-w-2xl mx-auto font-light">
+            Platform pendidikan digital yang memupuk inovasi, teknologi, dan kemahiran abad ke-21 dalam kalangan murid.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+            <button 
+              onClick={() => navigateTo('form')}
+              className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.5)] hover:shadow-[0_0_30px_rgba(37,99,235,0.7)] transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center"
+            >
+              DAFTAR SEKARANG <Rocket className="ml-2 w-5 h-5" />
+            </button>
+            <button 
+              onClick={() => navigateTo('rules')}
+              className="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold rounded-xl backdrop-blur-md transition-all duration-300 flex items-center justify-center"
+            >
+              MUAT TURUN PANDUAN <Download className="ml-2 w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Countdown & Stats Section */}
+      <div className="max-w-5xl mx-auto px-4 -mt-10 relative z-20">
+        <div className={`p-6 md:p-8 rounded-2xl shadow-xl backdrop-blur-xl border flex flex-col md:flex-row items-center justify-between gap-6 ${isDarkMode ? 'bg-slate-800/80 border-slate-700' : 'bg-white/90 border-gray-100'}`}>
+          <div className="text-center md:text-left">
+            <h3 className={`text-sm font-bold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Karnival Bermula Dalam</h3>
+            <div className="flex space-x-3 text-2xl md:text-3xl font-black font-mono">
+              {[
+                { label: 'HARI', value: timeLeft.days },
+                { label: 'JAM', value: timeLeft.hours },
+                { label: 'MIN', value: timeLeft.minutes },
+                { label: 'SAAT', value: timeLeft.seconds }
+              ].map((t, i) => (
+                <div key={i} className="flex flex-col items-center">
+                  <div className="bg-gradient-to-b from-blue-500 to-blue-700 text-white px-3 py-2 rounded-lg shadow-inner min-w-[3rem] md:min-w-[4rem] text-center">
+                    {t.value.toString().padStart(2, '0')}
+                  </div>
+                  <span className={`text-[0.6rem] mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="h-px w-full md:w-px md:h-16 bg-gray-300 dark:bg-slate-700"></div>
+          
+          <div className="flex items-center space-x-4">
+            <div className="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-full text-emerald-600 dark:text-emerald-400">
+              <Users size={32} />
+            </div>
+            <div>
+              <p className={`text-sm font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Jumlah Peserta</p>
+              <p className={`text-3xl font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>128<span className="text-emerald-500 text-xl ml-1">+</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Competitions Grid */}
+      <div className="max-w-7xl mx-auto px-4 py-20">
+        <div className="text-center mb-12">
+          <h2 className={`text-3xl font-bold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Acara Pertandingan</h2>
+          <div className="w-16 h-1 bg-blue-500 mx-auto rounded-full"></div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {PERTANDINGAN_LIST.map((comp, idx) => (
+            <div 
+              key={comp.id} 
+              className={`group rounded-2xl overflow-hidden border transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${
+                isDarkMode 
+                  ? 'bg-slate-800 border-slate-700 hover:shadow-blue-500/20' 
+                  : 'bg-white border-gray-200 hover:shadow-xl'
+              }`}
+            >
+              <div className={`h-32 p-6 flex items-end relative overflow-hidden bg-gradient-to-r ${
+                idx === 0 ? 'from-slate-700 to-slate-900' :
+                idx === 1 ? 'from-blue-600 to-blue-800' :
+                idx === 2 ? 'from-emerald-500 to-emerald-700' :
+                'from-purple-600 to-purple-800'
+              }`}>
+                {/* Decorative background icon */}
+                <div className="absolute -right-4 -bottom-4 opacity-20 transform group-hover:scale-110 transition-transform duration-500 text-white">
+                  {React.cloneElement(comp.icon, { size: 120 })}
+                </div>
+                <h3 className="text-2xl font-bold text-white relative z-10 drop-shadow-md">{comp.name}</h3>
+              </div>
+              
+              <div className="p-6">
+                <p className={`mb-6 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                  {comp.type === 'group' ? 'Pertandingan berkumpulan secara kolaboratif.' : 'Pertandingan individu menguji ketangkasan minda.'}
+                </p>
+                <div className="flex justify-between items-center">
+                  <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                    comp.type === 'group' 
+                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' 
+                      : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300'
+                  }`}>
+                    Kategori {comp.type === 'group' ? 'Kumpulan' : 'Individu'}
+                  </span>
+                  <button 
+                    onClick={() => navigateTo('form')}
+                    className="text-blue-600 dark:text-blue-400 font-bold hover:underline flex items-center text-sm"
+                  >
+                    Daftar <ChevronDown className="ml-1 w-4 h-4 -rotate-90" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RegistrationFormView({ isDarkMode }) {
+  const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    name: '',
+    ic: '',
+    kelas: '',
+    gender: 'lelaki',
+    competition: '',
+    groupName: '',
+    members: ['']
+  });
+
+  const isGroupCompetition = ['bridge', 'rocket', 'pbl'].includes(formData.competition);
+
+  const handleNameChange = (e) => {
+    setFormData({ ...formData, name: e.target.value.toUpperCase() });
+  };
+
+  const handleMemberChange = (index, value) => {
+    const newMembers = [...formData.members];
+    newMembers[index] = value.toUpperCase();
+    setFormData({ ...formData, members: newMembers });
+  };
+
+  const addMember = () => {
+    if (formData.members.length < 4) {
+      setFormData({ ...formData, members: [...formData.members, ''] });
+    }
+  };
+
+  const removeMember = (index) => {
+    const newMembers = formData.members.filter((_, i) => i !== index);
+    setFormData({ ...formData, members: newMembers });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    // Simulate API call
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setShowSuccess(true);
+    }, 1500);
+  };
+
+  if (showSuccess) {
+    return (
+      <div className="max-w-2xl mx-auto mt-20 p-8 text-center animate-fade-in">
+        <div className="w-24 h-24 bg-green-100 dark:bg-green-900/30 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+          <CheckCircle size={48} className="animate-bounce" />
+        </div>
+        <h2 className={`text-3xl font-bold mb-4 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Penyertaan Berjaya!</h2>
+        <p className={`mb-8 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+          Maklumat anda telah direkodkan ke dalam sistem. <br/>
+          Sila muat turun salinan bukti pendaftaran di bawah.
+        </p>
+        <div className={`p-6 rounded-xl mb-8 border ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
+          <p className="text-sm text-slate-500 mb-1">No Penyertaan:</p>
+          <p className={`text-2xl font-mono font-bold tracking-widest ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>STM-8842</p>
+        </div>
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <button className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 flex items-center justify-center">
+            <Download className="mr-2 w-5 h-5" /> Muat Turun PDF
+          </button>
+          <button onClick={() => {setShowSuccess(false); setFormData({name:'', ic:'', kelas:'', gender:'lelaki', competition:'', groupName:'', members:['']}); setStep(1);}} className={`px-6 py-3 border rounded-lg font-semibold flex items-center justify-center ${isDarkMode ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-slate-700 hover:bg-gray-100'}`}>
+            Daftar Baru
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+      <div className="mb-10 text-center">
+        <h2 className={`text-3xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Borang Penyertaan</h2>
+        <p className={isDarkMode ? 'text-slate-400' : 'text-slate-500'}>Lengkapkan maklumat di bawah untuk menyertai karnival.</p>
+      </div>
+
+      {/* Step Indicator */}
+      <div className="flex items-center justify-center mb-12">
+        <div className={`flex items-center ${step >= 1 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 1 ? 'bg-blue-100 dark:bg-blue-900/50' : 'bg-gray-100 dark:bg-slate-800'}`}>1</div>
+          <span className="ml-2 font-semibold text-sm hidden sm:inline">Maklumat</span>
+        </div>
+        <div className={`w-12 sm:w-24 h-1 mx-2 rounded-full ${step >= 2 ? 'bg-blue-600 dark:bg-blue-400' : 'bg-gray-200 dark:bg-slate-700'}`}></div>
+        <div className={`flex items-center ${step >= 2 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 2 ? 'bg-blue-100 dark:bg-blue-900/50' : 'bg-gray-100 dark:bg-slate-800'}`}>2</div>
+          <span className="ml-2 font-semibold text-sm hidden sm:inline">Pertandingan</span>
+        </div>
+        <div className={`w-12 sm:w-24 h-1 mx-2 rounded-full ${step >= 3 ? 'bg-blue-600 dark:bg-blue-400' : 'bg-gray-200 dark:bg-slate-700'}`}></div>
+        <div className={`flex items-center ${step >= 3 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 3 ? 'bg-blue-100 dark:bg-blue-900/50' : 'bg-gray-100 dark:bg-slate-800'}`}>3</div>
+          <span className="ml-2 font-semibold text-sm hidden sm:inline">Dokumen</span>
+        </div>
+      </div>
+
+      <div className={`rounded-2xl shadow-xl border overflow-hidden ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`p-6 md:p-10 ${isDarkMode ? 'bg-slate-800/50' : 'bg-gray-50/50'}`}>
+          
+          <form onSubmit={handleSubmit}>
+            {/* STEP 1: Maklumat Peserta */}
+            {step === 1 && (
+              <div className="space-y-6 animate-fade-in">
+                <h3 className={`text-xl font-bold flex items-center mb-6 border-b pb-4 ${isDarkMode ? 'text-white border-slate-700' : 'text-slate-800 border-gray-200'}`}>
+                  <User className="mr-2" size={20} /> Maklumat Ketua/Peserta
+                </h3>
+                
+                <div>
+                  <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Nama Penuh (Auto Huruf Besar)</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                      <User size={18} />
+                    </div>
+                    <input 
+                      type="text" 
+                      required
+                      value={formData.name}
+                      onChange={handleNameChange}
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
+                      placeholder="Masukkan nama penuh"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>No. Kad Pengenalan / MyKid</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={formData.ic}
+                      onChange={(e) => setFormData({...formData, ic: e.target.value})}
+                      className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
+                      placeholder="Contoh: 140203-12-xxxx"
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Kelas</label>
+                    <select 
+                      required
+                      value={formData.kelas}
+                      onChange={(e) => setFormData({...formData, kelas: e.target.value})}
+                      className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 outline-none appearance-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
+                    >
+                      <option value="">-- Pilih Kelas --</option>
+                      {KELAS_LIST.map(k => <option key={k} value={k}>{k}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className={`block text-sm font-medium mb-3 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Jantina</label>
+                  <div className="flex space-x-6">
+                    <label className="flex items-center cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="gender" 
+                        value="lelaki"
+                        checked={formData.gender === 'lelaki'}
+                        onChange={(e) => setFormData({...formData, gender: e.target.value})}
+                        className="w-5 h-5 text-blue-600 focus:ring-blue-500 dark:bg-slate-900 border-gray-300" 
+                      />
+                      <span className={`ml-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Lelaki</span>
+                    </label>
+                    <label className="flex items-center cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="gender" 
+                        value="perempuan"
+                        checked={formData.gender === 'perempuan'}
+                        onChange={(e) => setFormData({...formData, gender: e.target.value})}
+                        className="w-5 h-5 text-blue-600 focus:ring-blue-500 dark:bg-slate-900 border-gray-300" 
+                      />
+                      <span className={`ml-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Perempuan</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: Pilihan Pertandingan */}
+            {step === 2 && (
+              <div className="space-y-8 animate-fade-in">
+                <h3 className={`text-xl font-bold flex items-center mb-6 border-b pb-4 ${isDarkMode ? 'text-white border-slate-700' : 'text-slate-800 border-gray-200'}`}>
+                  <Trophy className="mr-2" size={20} /> Pilihan Pertandingan
+                </h3>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {PERTANDINGAN_LIST.map((comp) => (
+                    <label 
+                      key={comp.id} 
+                      className={`relative flex flex-col p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                        formData.competition === comp.id 
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
+                          : `border-transparent ${isDarkMode ? 'bg-slate-900 hover:bg-slate-700' : 'bg-white hover:bg-gray-50 shadow-sm'}`
+                      }`}
+                    >
+                      <input 
+                        type="radio" 
+                        name="competition" 
+                        value={comp.id}
+                        className="sr-only"
+                        onChange={(e) => setFormData({...formData, competition: e.target.value})}
+                      />
+                      <div className="flex items-center justify-between mb-2">
+                        <div className={`p-2 rounded-lg ${formData.competition === comp.id ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-500 dark:bg-slate-800'}`}>
+                          {comp.icon}
+                        </div>
+                        {formData.competition === comp.id && <CheckCircle className="text-blue-500 w-5 h-5" />}
+                      </div>
+                      <span className={`font-bold mt-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{comp.name}</span>
+                      <span className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        {comp.type === 'group' ? 'Kumpulan (Maks. 3 ahli)' : 'Individu'}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* Conditional Group Section */}
+                {isGroupCompetition && (
+                  <div className={`p-6 rounded-xl border ${isDarkMode ? 'bg-slate-900/50 border-slate-700' : 'bg-white shadow-sm border-gray-200'}`}>
+                    <h4 className={`font-bold mb-4 flex items-center ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
+                      <Users className="mr-2 w-5 h-5" /> Maklumat Kumpulan
+                    </h4>
+                    
+                    <div className="mb-4">
+                      <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Nama Kumpulan</label>
+                      <input 
+                        type="text" 
+                        required
+                        value={formData.groupName}
+                        onChange={(e) => setFormData({...formData, groupName: e.target.value.toUpperCase()})}
+                        className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
+                        placeholder="Masukkan nama kumpulan"
+                      />
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className={`block text-sm font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Senarai Ahli (Selain Ketua)</label>
+                      {formData.members.map((member, index) => (
+                        <div key={index} className="flex items-center space-x-2">
+                          <span className={`w-8 text-center font-bold ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>{index + 1}.</span>
+                          <input 
+                            type="text" 
+                            value={member}
+                            onChange={(e) => handleMemberChange(index, e.target.value)}
+                            className={`flex-1 px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none ${isDarkMode ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`}
+                            placeholder="Nama penuh ahli"
+                          />
+                          {formData.members.length > 1 && (
+                            <button type="button" onClick={() => removeMember(index)} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg">
+                              <X size={20} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {formData.members.length < 3 && (
+                        <button type="button" onClick={addMember} className={`mt-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center`}>
+                          + Tambah Ahli
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* STEP 3: Dokumen */}
+            {step === 3 && (
+              <div className="space-y-6 animate-fade-in">
+                 <h3 className={`text-xl font-bold flex items-center mb-6 border-b pb-4 ${isDarkMode ? 'text-white border-slate-700' : 'text-slate-800 border-gray-200'}`}>
+                  <Upload className="mr-2" size={20} /> Muat Naik Dokumen
+                </h3>
+
+                <div className={`border-2 border-dashed rounded-xl p-10 text-center transition-colors ${isDarkMode ? 'border-slate-600 hover:border-blue-500 bg-slate-900/50' : 'border-gray-300 hover:border-blue-500 bg-gray-50'}`}>
+                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <FileText size={32} />
+                  </div>
+                  <h4 className={`font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Tarik & Letak fail di sini</h4>
+                  <p className={`text-sm mb-6 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Atau klik butang di bawah untuk memilih fail (PDF, JPG, PNG)</p>
+                  <button type="button" className={`px-6 py-2 rounded-lg font-medium border ${isDarkMode ? 'border-slate-600 bg-slate-800 text-white hover:bg-slate-700' : 'border-gray-300 bg-white text-slate-700 hover:bg-gray-50'}`}>
+                    Pilih Fail
+                  </button>
+                </div>
+                
+                {/* Note: Digital Signature removed as requested */}
+                <div className={`p-4 rounded-lg flex items-start space-x-3 ${isDarkMode ? 'bg-blue-900/20 border border-blue-800 text-blue-300' : 'bg-blue-50 border border-blue-100 text-blue-800'}`}>
+                  <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm">Sila pastikan maklumat dimasukkan dengan betul sebelum menghantar. Pendaftaran yang disahkan tidak boleh diubah.</p>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className={`mt-10 flex justify-between pt-6 border-t ${isDarkMode ? 'border-slate-700' : 'border-gray-200'}`}>
+              <button 
+                type="button" 
+                onClick={() => setStep(step - 1)}
+                disabled={step === 1}
+                className={`px-6 py-3 rounded-xl font-medium transition-colors ${
+                  step === 1 
+                    ? 'opacity-0 cursor-default' 
+                    : `${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-200 text-slate-700 hover:bg-gray-300'}`
+                }`}
+              >
+                Kembali
+              </button>
+
+              {step < 3 ? (
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    if(step === 1 && (!formData.name || !formData.ic || !formData.kelas)) {
+                      alert('Sila lengkapkan maklumat wajib.'); return;
+                    }
+                    if(step === 2 && !formData.competition) {
+                      alert('Sila pilih pertandingan.'); return;
+                    }
+                    setStep(step + 1);
+                  }}
+                  className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg hover:bg-blue-700 hover:shadow-blue-500/30 transition-all flex items-center"
+                >
+                  Seterusnya <ChevronDown className="ml-2 w-4 h-4 -rotate-90" />
+                </button>
+              ) : (
+                <button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="px-8 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition-all flex items-center"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center"><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div> Memproses...</span>
+                  ) : (
+                    <span>HANTAR PENYERTAAN</span>
+                  )}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoView({ isDarkMode }) {
+  const [expandedId, setExpandedId] = useState('bridge');
+
+  const toggleExpand = (id) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+      <div className="mb-10 text-center">
+        <h2 className={`text-3xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Info & Panduan Pertandingan</h2>
+        <p className={isDarkMode ? 'text-slate-400' : 'text-slate-500'}>Maklumat terperinci untuk setiap kategori pertandingan.</p>
+      </div>
+
+      <div className="space-y-4">
+        {PERTANDINGAN_LIST.map((comp) => (
+          <div key={comp.id} className={`rounded-xl border overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200 shadow-sm'}`}>
+            <button 
+              onClick={() => toggleExpand(comp.id)}
+              className={`w-full flex items-center justify-between p-5 text-left transition-colors ${
+                expandedId === comp.id 
+                  ? (isDarkMode ? 'bg-slate-700/50' : 'bg-blue-50') 
+                  : (isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-gray-50')
+              }`}
+            >
+              <div className="flex items-center space-x-4">
+                <div className={`p-2 rounded-lg text-white ${
+                  comp.id === 'bridge' ? 'bg-slate-600' :
+                  comp.id === 'rocket' ? 'bg-blue-600' :
+                  comp.id === 'quiz' ? 'bg-emerald-500' : 'bg-purple-600'
+                }`}>
+                  {comp.icon}
+                </div>
+                <h3 className={`font-bold text-lg ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{comp.name}</h3>
+              </div>
+              <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${expandedId === comp.id ? 'rotate-180 text-blue-500' : 'text-gray-400'}`} />
+            </button>
+            
+            {/* Expanded Content */}
+            <div className={`transition-all duration-300 ease-in-out ${expandedId === comp.id ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+              <div className={`p-6 border-t ${isDarkMode ? 'border-slate-700 text-slate-300' : 'border-gray-200 text-slate-600'}`}>
+                <div className="flex flex-col md:flex-row gap-6">
+                  <div className="flex-1 space-y-4">
+                    <div>
+                      <h4 className={`font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Syarat Penyertaan</h4>
+                      <ul className="list-disc pl-5 space-y-1 text-sm">
+                        <li>Terbuka kepada murid Tahap 2 (Tahun 4, 5, 6).</li>
+                        {comp.type === 'group' ? 
+                          <li>Penyertaan secara berkumpulan (Maksimum 3 orang).</li> : 
+                          <li>Penyertaan adalah secara individu.</li>
+                        }
+                        <li>Pakaian seragam sekolah atau baju sukan yang kemas.</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className={`font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Format Pemarkahan</h4>
+                      <div className={`p-3 rounded-lg text-sm ${isDarkMode ? 'bg-slate-900' : 'bg-gray-100'}`}>
+                        {comp.id === 'quiz' ? 'Menjawab 40 soalan objektif dalam masa 30 minit melalui platform kuiz digital.' : 'Dinilai berdasarkan kreativiti (30%), kefungsian (40%), dan kekemasan hasil kerja (30%).'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="md:w-1/3">
+                    <div className={`p-4 rounded-xl text-center flex flex-col items-center justify-center h-full border-2 border-dashed ${isDarkMode ? 'border-slate-600 bg-slate-900/50' : 'border-gray-300 bg-gray-50'}`}>
+                      <Play className={`w-10 h-10 mb-2 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`} />
+                      <span className="text-sm font-semibold mb-2">Video Panduan</span>
+                      <button className="text-xs px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Tonton Video</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RulesView({ isDarkMode }) {
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+      <div className={`relative rounded-2xl overflow-hidden mb-12 p-8 text-center border-l-4 ${isDarkMode ? 'bg-slate-800 border-red-500' : 'bg-red-50 border-red-500'}`}>
+        <div className="absolute top-0 right-0 p-4 opacity-10">
+          <AlertTriangle size={100} />
+        </div>
+        <h2 className={`text-3xl font-black mb-4 ${isDarkMode ? 'text-white' : 'text-red-900'}`}>PERATURAN RASMI</h2>
+        <p className={`max-w-2xl mx-auto ${isDarkMode ? 'text-slate-300' : 'text-red-700'}`}>
+          Sila baca dan fahami semua peraturan di bawah. Pelanggaran peraturan boleh menyebabkan penyertaan dibatalkan.
+        </p>
+      </div>
+
+      <div className="space-y-6">
+        {[
+          { title: 'Etika Peserta', icon: <User />, content: 'Peserta hendaklah menjaga kelakuan dan mematuhi arahan urusetia sepanjang pertandingan berlangsung.' },
+          { title: 'Kehadiran', icon: <CheckCircle />, content: 'Peserta perlu melapor diri 30 minit sebelum acara bermula. Kelewatan akan menjejaskan markah.' },
+          { title: 'Keselamatan', icon: <AlertTriangle />, content: 'Utamakan keselamatan semasa mengendalikan alatan (terutama roket air dan bahan binaan). Pihak penganjur tidak bertanggungjawab atas kecuaian peserta.' }
+        ].map((rule, idx) => (
+          <div key={idx} className={`flex items-start p-6 rounded-xl border-l-4 transition-transform hover:translate-x-2 ${isDarkMode ? 'bg-slate-800 border-blue-500' : 'bg-white shadow-sm border-blue-500'}`}>
+            <div className={`p-3 rounded-full mr-4 ${isDarkMode ? 'bg-slate-700 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
+              {rule.icon}
+            </div>
+            <div>
+              <h3 className={`text-lg font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{rule.title}</h3>
+              <p className={isDarkMode ? 'text-slate-300' : 'text-slate-600'}>{rule.content}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-12 text-center">
+        <button className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+          <Download className="mr-2" /> MUAT TURUN BUKU PERATURAN PDF
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function WinnersView({ isDarkMode }) {
+  const [activeCompTab, setActiveCompTab] = useState('bridge');
+
+  const winners = MOCK_WINNERS[activeCompTab] || [];
+  const compInfo = PERTANDINGAN_LIST.find(c => c.id === activeCompTab);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-12 animate-fade-in">
+      <div className="mb-10 text-center">
+        <h2 className={`text-3xl font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Senarai Pemenang</h2>
+        <p className={isDarkMode ? 'text-slate-400' : 'text-slate-500'}>Tahniah diucapkan kepada semua pemenang Karnival STEM 2026.</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap justify-center gap-2 mb-12">
+        {PERTANDINGAN_LIST.map(comp => (
+          <button
+            key={comp.id}
+            onClick={() => setActiveCompTab(comp.id)}
+            className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+              activeCompTab === comp.id 
+                ? 'bg-blue-600 text-white shadow-md' 
+                : `${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-white text-slate-600 border border-gray-200 hover:bg-gray-50'}`
+            }`}
+          >
+            {comp.name}
+          </button>
+        ))}
+      </div>
+
+      {/* Podium Layout */}
+      <div className="flex flex-col md:flex-row items-end justify-center mb-16 gap-4 md:gap-8 h-auto md:h-80 mt-20">
+        {/* 2nd Place */}
+        {winners[1] && (
+          <div className="flex flex-col items-center order-2 md:order-1 animate-fade-in" style={{animationDelay: '0.2s'}}>
+            <div className={`p-4 rounded-t-2xl shadow-lg border-t border-l border-r w-48 text-center relative ${isDarkMode ? 'bg-slate-800 border-slate-600' : 'bg-white border-gray-200'}`}>
+              <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-16 h-16 rounded-full bg-slate-300 border-4 border-white flex items-center justify-center text-2xl shadow-lg z-10">
+                🥈
+              </div>
+              <div className="mt-8">
+                <p className={`font-bold text-sm h-10 flex items-center justify-center ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{winners[1].name}</p>
+                <p className="text-xs text-slate-500 mt-1">{winners[1].kelas}</p>
+                <p className="font-black text-slate-400 mt-2">{winners[1].mark} pts</p>
+              </div>
+            </div>
+            <div className="w-48 h-32 bg-gradient-to-t from-slate-400 to-slate-200 dark:from-slate-700 dark:to-slate-600 rounded-t-lg flex items-center justify-center">
+              <span className="text-4xl font-black text-white/50">2</span>
+            </div>
+          </div>
+        )}
+
+        {/* 1st Place */}
+        {winners[0] && (
+          <div className="flex flex-col items-center order-1 md:order-2 z-10 -mt-10 md:mt-0 animate-fade-in">
+            <div className={`p-5 rounded-t-2xl shadow-2xl border w-56 text-center relative ${isDarkMode ? 'bg-slate-800 border-yellow-500/50' : 'bg-white border-yellow-200'}`}>
+              <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 w-20 h-20 rounded-full bg-yellow-400 border-4 border-white flex items-center justify-center text-4xl shadow-xl shadow-yellow-500/50 z-10 animate-bounce">
+                🥇
+              </div>
+              <div className="mt-8 text-yellow-500 mb-2 flex justify-center">
+                <Trophy size={24} />
+              </div>
+              <div>
+                <p className={`font-black text-base h-12 flex items-center justify-center ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{winners[0].name}</p>
+                <p className="text-xs font-semibold text-yellow-600 dark:text-yellow-500 mt-1">{winners[0].kelas}</p>
+                <p className="font-black text-yellow-500 text-lg mt-2">{winners[0].mark} pts</p>
+              </div>
+            </div>
+            <div className="w-56 h-40 bg-gradient-to-t from-yellow-600 to-yellow-400 rounded-t-lg flex items-center justify-center shadow-lg shadow-yellow-500/20">
+              <span className="text-5xl font-black text-white/50">1</span>
+            </div>
+          </div>
+        )}
+
+        {/* 3rd Place */}
+        {winners[2] && (
+          <div className="flex flex-col items-center order-3 md:order-3 animate-fade-in" style={{animationDelay: '0.4s'}}>
+            <div className={`p-4 rounded-t-2xl shadow-lg border-t border-l border-r w-48 text-center relative ${isDarkMode ? 'bg-slate-800 border-slate-600' : 'bg-white border-gray-200'}`}>
+              <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-16 h-16 rounded-full bg-orange-400 border-4 border-white flex items-center justify-center text-2xl shadow-lg z-10">
+                🥉
+              </div>
+              <div className="mt-8">
+                <p className={`font-bold text-sm h-10 flex items-center justify-center ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{winners[2].name}</p>
+                <p className="text-xs text-slate-500 mt-1">{winners[2].kelas}</p>
+                <p className="font-black text-orange-400 mt-2">{winners[2].mark} pts</p>
+              </div>
+            </div>
+            <div className="w-48 h-24 bg-gradient-to-t from-orange-500 to-orange-300 dark:from-orange-800 dark:to-orange-700 rounded-t-lg flex items-center justify-center">
+              <span className="text-4xl font-black text-white/50">3</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Indicator type of winner */}
+      <div className="text-center mb-8">
+        <span className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium ${isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-blue-50 text-blue-700'}`}>
+          Kategori: {compInfo.type === 'individual' ? 'Peserta Individu' : 'Kumpulan'}
+        </span>
+      </div>
+
+    </div>
+  );
+}
+
+function AdminLoginView({ setIsAdminLogged, isDarkMode }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (username === 'XBA4330' && password === 'XBA4330') {
+      setIsAdminLogged(true);
+    } else {
+      setError('ID Pengguna atau Kata Laluan salah.');
+    }
+  };
+
+  return (
+    <div className={`min-h-screen flex items-center justify-center p-4 ${isDarkMode ? 'bg-[#0F172A]' : 'bg-gray-100'}`}>
+      <div className={`w-full max-w-md p-8 rounded-2xl shadow-2xl border backdrop-blur-sm ${isDarkMode ? 'bg-slate-900/80 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Settings className="text-white w-8 h-8" />
+          </div>
+          <h2 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Panel Pentadbir</h2>
+          <p className="text-slate-500 text-sm mt-1">Sistem Pengurusan Karnival STEM</p>
+        </div>
+
+        {error && <div className="mb-4 p-3 bg-red-100 text-red-600 text-sm rounded-lg border border-red-200 text-center">{error}</div>}
+
+        <form onSubmit={handleLogin} className="space-y-6">
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>ID Pengguna</label>
+            <input 
+              type="text" 
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 outline-none ${isDarkMode ? 'bg-slate-800 border-slate-600 text-white' : 'bg-gray-50 border-gray-300'}`}
+              placeholder="Masukkan ID"
+            />
+          </div>
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Kata Laluan</label>
+            <input 
+              type="password" 
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500 outline-none ${isDarkMode ? 'bg-slate-800 border-slate-600 text-white' : 'bg-gray-50 border-gray-300'}`}
+              placeholder="•••••••"
+            />
+          </div>
+          <button 
+            type="submit" 
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-colors"
+          >
+            Log Masuk
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AdminDashboardView({ setIsAdminLogged, isDarkMode }) {
+  const [activeMenu, setActiveMenu] = useState('dashboard');
+  
+  // Mock Data for Table
+  const mockData = [
+    { id: 'STM-001', name: 'AHMAD FAIZAL BIN ALI', class: '6 Cyber Smart', comp: 'Kuiz Sains', status: 'Disahkan', date: '12 Mei 2026' },
+    { id: 'STM-002', name: 'KUMPULAN ALPHA', class: '5 Digital Hero', comp: 'Bridge Building', status: 'Menunggu', date: '12 Mei 2026' },
+    { id: 'STM-003', name: 'SITI NURHALIZA', class: '6 Techno Star', comp: 'Kuiz Sains', status: 'Disahkan', date: '11 Mei 2026' },
+    { id: 'STM-004', name: 'APOLLO 26', class: '4 Cyber Smart', comp: 'Roket Air', status: 'Disahkan', date: '10 Mei 2026' },
+  ];
+
+  return (
+    <div className={`flex h-screen overflow-hidden ${isDarkMode ? 'bg-[#0F172A]' : 'bg-gray-50'}`}>
+      
+      {/* Sidebar */}
+      <div className={`w-64 flex-shrink-0 border-r flex flex-col transition-colors ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'}`}>
+        <div className="p-6 border-b border-inherit">
+          <h2 className={`font-bold text-xl ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Admin Panel</h2>
+          <p className="text-xs text-blue-500 font-mono mt-1">ID: XBA4330</p>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          {[
+            { id: 'dashboard', icon: <BarChart3 size={20} />, label: 'Dashboard' },
+            { id: 'penyertaan', icon: <FileText size={20} />, label: 'Data Penyertaan' },
+            { id: 'tetapan', icon: <Settings size={20} />, label: 'Tetapan Sistem' }
+          ].map(item => (
+            <button
+              key={item.id}
+              onClick={() => setActiveMenu(item.id)}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                activeMenu === item.id 
+                  ? 'bg-blue-600 text-white' 
+                  : `${isDarkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-gray-100'}`
+              }`}
+            >
+              {item.icon} <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="p-4 border-t border-inherit">
+          <button 
+            onClick={() => setIsAdminLogged(false)}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors`}
+          >
+            <LogOut size={20} /> <span>Log Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        {/* Topbar */}
+        <header className={`h-16 border-b flex items-center justify-between px-6 flex-shrink-0 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'}`}>
+          <div className="flex items-center bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 w-64">
+            <Search size={18} className="text-gray-400 mr-2" />
+            <input type="text" placeholder="Carian..." className="bg-transparent border-none outline-none text-sm w-full dark:text-white" />
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isDarkMode ? 'bg-slate-700 text-white' : 'bg-blue-100 text-blue-700'}`}>A</div>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <main className="flex-1 overflow-y-auto p-6">
+          <div className="animate-fade-in">
+            <h2 className={`text-2xl font-bold mb-6 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Ringkasan Data</h2>
+            
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+              {[
+                { title: 'Jumlah Peserta', val: '128', color: 'from-blue-500 to-blue-600' },
+                { title: 'Penyertaan Aktif', val: '45', color: 'from-emerald-500 to-emerald-600' },
+                { title: 'Menunggu Pengesahan', val: '12', color: 'from-yellow-500 to-yellow-600' },
+                { title: 'Kategori Kumpulan', val: '32', color: 'from-purple-500 to-purple-600' }
+              ].map((stat, i) => (
+                <div key={i} className={`p-6 rounded-xl shadow-sm border ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-100'}`}>
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{stat.title}</p>
+                  <p className={`text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r ${stat.color}`}>{stat.val}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Table Area */}
+            <div className={`rounded-xl border overflow-hidden shadow-sm ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+              <div className="p-4 border-b border-inherit flex justify-between items-center">
+                <h3 className={`font-bold ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>Senarai Pendaftaran Terkini</h3>
+                <button className="text-sm flex items-center px-3 py-1.5 bg-green-500 text-white rounded hover:bg-green-600">
+                  <Download size={16} className="mr-1" /> Export CSV
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className={`bg-gray-50 dark:bg-slate-900 border-b ${isDarkMode ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-slate-500'}`}>
+                    <tr>
+                      <th className="px-6 py-3 font-medium">ID</th>
+                      <th className="px-6 py-3 font-medium">Nama/Kumpulan</th>
+                      <th className="px-6 py-3 font-medium">Kelas</th>
+                      <th className="px-6 py-3 font-medium">Pertandingan</th>
+                      <th className="px-6 py-3 font-medium">Status</th>
+                      <th className="px-6 py-3 font-medium text-right">Tindakan</th>
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${isDarkMode ? 'divide-slate-700 text-slate-300' : 'divide-gray-200 text-slate-700'}`}>
+                    {mockData.map((row, i) => (
+                      <tr key={i} className={`hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors`}>
+                        <td className="px-6 py-4 font-mono text-xs">{row.id}</td>
+                        <td className="px-6 py-4 font-semibold">{row.name}</td>
+                        <td className="px-6 py-4">{row.class}</td>
+                        <td className="px-6 py-4">{row.comp}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                            row.status === 'Disahkan' 
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
+                              : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                          }`}>
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right space-x-2">
+                          <button className="text-blue-500 hover:text-blue-700">Lihat</button>
+                          <button className="text-red-500 hover:text-red-700">Padam</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
